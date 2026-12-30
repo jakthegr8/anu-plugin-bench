@@ -45,8 +45,6 @@ claude plugin marketplace add jakthegr8/anu-plugin-bench
 claude plugin install anu-plugin-bench@anu-plugin-bench
 ```
 
-While the repository is private, git on that computer must be signed in to an account that can read it.
-
 Or from a copy on disk, for one session: `claude --plugin-dir /path/to/anu-plugin-bench`.
 
 Then make a new, empty folder, start `claude` in it, and type the commands below in order. All of them
