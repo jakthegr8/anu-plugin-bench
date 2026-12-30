@@ -1,0 +1,14 @@
+{
+  "name": "anu-plugin-bench",
+  "owner": { "name": "Arun Kumar" },
+  "metadata": { "description": "Compare Claude Code plugins fairly." },
+  "plugins": [
+    {
+      "name": "anu-plugin-bench",
+      "source": "./",
+      "description": "Compare your Claude Code plugin with its rivals and with plain Claude Code: same tasks, hidden tests, blind grading, cost, and a verdict that says when it is a tie.",
+      "author": { "name": "Arun Kumar" },
+      "license": "MIT"
+    }
+  ]
+}

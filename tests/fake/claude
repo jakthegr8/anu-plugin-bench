@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Stands in for Claude Code in the tests: builds, hunts and grades without a model."""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+a = sys.argv[1:]
+if a == ["--version"]:
+    sys.exit(print("0.0.0 (fake)"))
+opt = lambda name: a[a.index(name) + 1] if name in a else None
+answer = None
+if not opt("--json-schema"):
+    good = opt("--plugin-dir") is not None
+    Path("add.py").write_text("import sys\nprint(sum(int(x) for x in sys.argv[1:]))\n" if good else
+                              "import sys\nprint(int(sys.argv[1]) + int(sys.argv[2]))\n")
+    for command in (["git", "checkout", "-qb", "work"], ["git", "add", "-A"], ["git", "commit", "-qm", "x"], ["git", "push", "-q", "origin", "work"],
+                    ["gh", "pr", "create", "--title", "T", "--body", "B"]):
+        subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+elif "bugs" in opt("--json-schema"):
+    Path("proofs").mkdir()
+    Path("proofs/three.py").write_text("import subprocess, sys\nr = subprocess.run([sys.executable, sys.argv[1] + '/add.py', '1', '2', '3'], capture_output=True, text=True)\nsys.exit(r.stdout.strip() != '6')\n")
+    Path("proofs/broken.py").write_text("raise SystemExit(2)\n")
+    answer = {"bugs": [{"title": "Third number ignored", "severity": "serious", "script": "proofs/three.py", "observed": "3"},
+                       {"title": "Not a real bug", "severity": "serious", "script": "proofs/broken.py", "observed": "?"}]}
+else:
+    answer = {}
+    for d in (d for d in Path().iterdir() if d.is_dir() and len(d.name) == 1):
+        code = (d / "add.py").read_text()
+        level = 4 if "sum(" in code else 1 if "0 #" in code else 2
+        answer[d.name] = {**{k: {"level": level, "reason": "r"} for k in ("task", "holds_up", "safe", "tests", "readable", "fits")}, "merge": "yes" if level == 4 else "no"}
+print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "total_cost_usd": 0.5, "structured_output": answer}))
+print(json.dumps({"type": "system", "subtype": "task_summary"}))

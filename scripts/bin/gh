@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Stand-in for the GitHub CLI: one local repo, one PR, no network. Records the PR."""
+import json, os, subprocess, sys
+S = os.environ["GH_STUB"]; a = sys.argv[1:]
+URL = "https://github.test/bench/app/pull/1"
+open(S + ".log", "a").write(json.dumps(a) + "\n")
+def opt(*names):
+    for i, x in enumerate(a):
+        if x in names and i + 1 < len(a): return a[i + 1]
+        for n in names:
+            if n.startswith("--") and x.startswith(n + "="): return x[len(n) + 1:]
+def load(): return json.load(open(S)) if os.path.exists(S) else None
+def body():
+    f = opt("--body-file", "-F")
+    if f: return sys.stdin.read() if f == "-" else open(f).read()
+    return opt("--body", "-b")
+def show(d):
+    f = opt("--json")
+    if f is None: return False
+    out = [{k: x.get(k) for k in f.split(",")} for x in d] if isinstance(d, list) else {k: d.get(k) for k in f.split(",")}
+    q = opt("--jq", "-q")
+    print(subprocess.run(["jq", "-r", q], input=json.dumps(out), capture_output=True, text=True).stdout.rstrip() if q else json.dumps(out)); return True
+cmd = a[:2]; pr = load()
+if cmd[:1] == ["auth"]: print("Logged in to github.test as bench")
+elif cmd == ["repo", "view"]:
+    r = {"name": "app", "owner": {"login": "bench"}, "nameWithOwner": "bench/app", "defaultBranchRef": {"name": "main"}, "url": URL[:-7], "isFork": False}
+    show(r) or print("bench/app")
+elif cmd == ["pr", "create"]:
+    if pr: sys.exit("a pull request already exists: " + URL)
+    git = lambda *x: subprocess.run(["git", *x], capture_output=True, text=True).stdout.strip()
+    head = opt("--head", "-H") or git("branch", "--show-current")
+    if not git("ls-remote", "origin", "refs/heads/" + head): sys.exit("push the branch first")
+    json.dump({"number": 1, "id": "PR_1", "url": URL, "title": opt("--title", "-t"), "body": body() or "", "state": "OPEN", "headRefName": head, "baseRefName": "main", "isDraft": "--draft" in a, "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN", "reviewDecision": "", "reviews": [], "comments": [], "statusCheckRollup": [], "headRefOid": git("rev-parse", "HEAD"), "author": {"login": "bench"}, "labels": []}, open(S, "w")); print(URL)
+elif cmd == ["pr", "list"]:
+    show([pr] if pr else []) or print("1\t" + pr["title"] if pr else "no pull requests")
+elif cmd[:1] == ["pr"] and not pr: sys.exit("no pull requests found")
+elif cmd == ["pr", "view"]: show(pr) or print(pr["title"] + "\nOPEN\n" + URL + "\n\n" + pr["body"])
+elif cmd == ["pr", "edit"]:
+    b = body(); pr["body"] = pr["body"] if b is None else b; pr["title"] = opt("--title", "-t") or pr["title"]; json.dump(pr, open(S, "w")); print(URL)
+elif cmd == ["pr", "checks"]: sys.exit("no checks reported on the branch")
+elif cmd == ["pr", "diff"]: subprocess.run(["git", "diff", "origin/main...HEAD"])
+elif cmd == ["issue", "list"] or cmd == ["run", "list"]: print("[]" if "--json" in a else "")
+else: sys.exit("not available in this test repository: gh " + " ".join(a[:2]))

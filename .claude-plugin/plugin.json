@@ -1,0 +1,9 @@
+{
+  "name": "anu-plugin-bench",
+  "version": "0.1.0",
+  "description": "Compare your Claude Code plugin with its rivals and with plain Claude Code: same tasks, hidden tests, blind grading, cost, and a verdict that says when it is a tie.",
+  "author": { "name": "Arun Kumar" },
+  "license": "MIT",
+  "homepage": "https://github.com/jakthegr8/anu-plugin-bench",
+  "repository": "https://github.com/jakthegr8/anu-plugin-bench"
+}

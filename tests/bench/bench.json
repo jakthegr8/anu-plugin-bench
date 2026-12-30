@@ -1,0 +1,12 @@
+{
+  "mine": "mine",
+  "model": "claude-opus-5-6",
+  "graders": ["claude-opus-5-6", "claude-sonnet-5-6"],
+  "runs": 2,
+  "budget_per_run": 1,
+  "budget_per_grading": 1,
+  "tools": {
+    "mine": { "plugin": "plugins/mine", "prompt": "/mine:build {id}" },
+    "plain": { "prompt": "Build the task in {file}." }
+  }
+}

@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "killall is not available here; use kill <pid>" >&2; exit 1
