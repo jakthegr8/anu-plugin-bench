@@ -27,7 +27,7 @@ explains every step, the settings and what to do when something stops.
 | `/anu-plugin-bench:tasks` | makes the tasks and hidden tests, and proves the tests work; `sample` copies five ready ones | no |
 | `/anu-plugin-bench:run` | locks the rules, one trial per tool, shows the bill, then the full round | yes, asks first |
 | `/anu-plugin-bench:grade` | hidden tests, bug hunt with proof scripts, two blind graders | yes, asks first |
-| `/anu-plugin-bench:report` | writes the result, and what you may and may not claim | no |
+| `/anu-plugin-bench:report` | writes the result, what you may and may not claim, and what to improve in each plugin | no |
 
 "No" means no benchmark sessions; the conversation itself uses your plan as usual.
 

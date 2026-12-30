@@ -124,7 +124,11 @@ or the report.
 ```
 
 `REPORT.md` has the verdict and every number, written by a script from the data. `CLAIMS.md` says what
-you can claim, what you cannot, and what to improve in your plugin.
+you can claim and what you cannot. `IMPROVEMENTS.md` lists, for every plugin, its strong and weak areas
+with the evidence, the likely cause, one suggested change, a priority and the test to run again.
+
+To see whether a change helped, make it, then run the comparison again in a new folder with the old version
+of your plugin as one of the rivals.
 
 Before you share anything, look for names, email addresses and folder paths. Leave out the
 transcripts (`*.jsonl`): they are full of them.

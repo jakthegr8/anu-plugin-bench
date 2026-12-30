@@ -552,6 +552,28 @@ def verdict(rows, graders, mine, other, lead):
     return {"word": word, "gap": gap, "each": each, "fragile": fragile}
 
 
+def areas(tool, levels, facts):
+    """Strong and weak areas of one tool. levels: tool -> criterion -> mean level. facts: tool -> name -> number, lower is better."""
+    rivals = [t for t in levels if t != tool]
+    strong, weak = [], []
+    for w, weight in WEIGHTS.items():
+        own, best = levels[tool][w], max(levels[t][w] for t in rivals)
+        if own - best >= 0.5:
+            strong.append(f"{w}: level {own:.1f} of 4, the next best has {best:.1f}")
+        if lost := weight * (4 - own) / 4:
+            weak.append((lost, f"{w}: level {own:.1f} of 4, costs {lost:.1f} points; best rival {best:.1f}"))
+    weak = [text for _, text in sorted(weak, reverse=True)[:3]]
+    for name, value in facts[tool].items():
+        digits = 2 if name == "cost" else 0
+        value, best = round(value, digits), round(min(facts[t][name] for t in rivals), digits)
+        show = lambda v: f"${v:.2f}" if name == "cost" else f"{v:.0f}"
+        if value > best:
+            weak.append(f"{name}: {show(value)}, best rival {show(best)}")
+        elif value < best:
+            strong.append(f"{name}: {show(value)}, best rival {show(best)}")
+    return strong, weak
+
+
 def report(c, _):
     key, bugs = blind_sets(c), json.loads((RESULTS / "bugs.json").read_text()) if (RESULTS / "bugs.json").exists() else stop("nothing graded yet")
     done, rows, grading, warn = runs("counted"), [], 0, []
@@ -619,6 +641,13 @@ def report(c, _):
     md += table(["", *tools, "weak control"], lines)
     md += ["## Rubric by task", ""] + table(["Task", *tools, "weak control"], [[t.name, *(f"{mean([r['points'] for r in of(x) if r['task'] == t.name]):.1f}" for x in (*tools, CONTROL))] for t in tasks()])
     pairs = [(a["levels"][w], b["levels"][w]) for a in rows for b in rows if a["grader"] == c["graders"][0] and b["grader"] == c["graders"][1] and (a["task"], a["run"], a["tool"]) == (b["task"], b["run"], b["tool"]) for w in WEIGHTS]
+    levels = {t: {w: mean([r["levels"][w] for r in of(t)]) for w in WEIGHTS} for t in tools}
+    failed = lambda t: sum(h[k][1] - h[k][0] for h in hidden[t] for k in ("stated", "implied"))
+    facts = {t: {"hidden tests failed": failed(t), "serious bugs": in_tool(t, "serious"), "minor bugs": in_tool(t, "minor"), "cost": cost[t], "minutes": sum(r["minutes"] for r in ran(t))} for t in tools}
+    found = {t: areas(t, levels, facts) for t in tools}
+    md += ["## Strong and weak areas", "", "Strong: better than every rival (half a level or more on the rubric). Weak: the three rubric lines that cost the most points, and whatever a rival did better. Causes and suggestions are in `IMPROVEMENTS.md`.", ""]
+    for t, (strong, weak) in found.items():
+        md += [f"### {t}", "", *(f"- Strong, {x}" for x in strong), *(f"- Weak, {x}" for x in weak), ""]
     md += [f"The two graders gave the same level {mean([a == b for a, b in pairs]):.0%} of the time and were at most one level apart {mean([abs(a - b) < 2 for a, b in pairs]):.0%} of the time. Grading cost ${grading:.2f}.", "", "## Look at this first", ""]
     md += [f"- {w}" for w in warn] or ["- Nothing unusual was found."]
     md += ["", "## Rules changed after the lock", ""] + ([f"- {x['when']}, after {x['counted_runs_then']} counted runs: {x['reason']} ({', '.join(x['files'])})" for x in changes] or ["- None."])
@@ -630,7 +659,7 @@ def report(c, _):
            f"- A set of {len(tasks())} small tasks says little about other languages, bigger codebases or other kinds of work.",
            "- No person's review is included. The blind pack for one is `results/blind/*-person`; the key is `results/blind-key.json`.", ""]
     (ROOT / "REPORT.md").write_text("\n".join(md))
-    (RESULTS / "scores.json").write_text(json.dumps({"versus": versus, "rows": rows, "cost": cost, "warnings": warn}, indent=1))
+    (RESULTS / "scores.json").write_text(json.dumps({"versus": versus, "rows": rows, "cost": cost, "areas": {t: {"strong": s, "weak": w} for t, (s, w) in found.items()}, "warnings": warn}, indent=1))
     print("\n".join(md[4:4 + len(versus) + 6]) + f"\nwritten to {ROOT / 'REPORT.md'}")
 
 
