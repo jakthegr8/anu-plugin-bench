@@ -1,0 +1,180 @@
+1
+00:00:00,500 --> 00:00:04,270
+You built a Claude Code plugin. Is it really better than the others?
+
+2
+00:00:04,370 --> 00:00:08,652
+anu-plugin-bench finds out, from install to report.
+
+3
+00:00:08,750 --> 00:00:11,859
+First, install it. Two commands in your terminal.
+
+4
+00:00:11,960 --> 00:00:14,855
+You get five new commands. We use them in order.
+
+5
+00:00:16,160 --> 00:00:21,701
+Step one, setup. Open Claude in a new, empty folder and give it the path to your plugin.
+
+6
+00:00:21,800 --> 00:00:26,786
+It asks what your plugin does, which rivals to use, and how much you want to spend.
+
+7
+00:00:26,880 --> 00:00:34,106
+Compare one plugin, or several at once. Plain Claude Code always takes part, to show what a plugin really adds.
+
+8
+00:00:35,210 --> 00:00:39,172
+Step two, the tasks. Make your own, or start with five samples.
+
+9
+00:00:39,270 --> 00:00:42,656
+Every task has hidden tests that the tools never see.
+
+10
+00:00:42,760 --> 00:00:46,210
+This check proves the tests work, before you spend any money.
+
+11
+00:00:47,710 --> 00:00:51,437
+In our round, every tool got the same five coding tasks.
+
+12
+00:00:51,530 --> 00:00:58,201
+Three change a working shop app: add user roles, clean up old data, and stop selling more than the shop has.
+
+13
+00:00:58,310 --> 00:01:03,765
+Two build a new service: one for invoices and refunds, one for appointment reminders.
+
+14
+00:01:05,860 --> 00:01:11,230
+What does a tool do exactly? Take the third task. It starts with complaints from the shop.
+
+15
+00:01:12,330 --> 00:01:18,255
+The tool must find the cause, fix it, add a test, and open a pull request. Nobody helps it.
+
+16
+00:01:18,360 --> 00:01:23,090
+Then our hidden tests check rules like these, with many orders at the same moment.
+
+17
+00:01:25,190 --> 00:01:30,091
+How complex are they? We have no complexity score. We show three facts instead.
+
+18
+00:01:30,190 --> 00:01:34,387
+How many rules to meet: 18 to 36 hidden tests per task.
+
+19
+00:01:34,480 --> 00:01:38,933
+How many parts to touch: one to nine code files in our own solution.
+
+20
+00:01:39,040 --> 00:01:44,111
+And how easy the mistake is to miss. Some only show when two people act at once.
+
+21
+00:01:44,810 --> 00:01:52,953
+But they are not large. The shop app has about 600 lines, and even plain Claude Code passed almost every hidden test.
+
+22
+00:01:55,450 --> 00:02:00,287
+Step three, run. First it locks the rules, so nobody can change them later.
+
+23
+00:02:00,390 --> 00:02:05,269
+Each tool does one trial. You see the bill, and the full round waits for your yes.
+
+24
+00:02:05,370 --> 00:02:11,380
+Then every tool builds every task: same model, same limits, each in its own clean folder.
+
+25
+00:02:11,480 --> 00:02:16,637
+These are real numbers from our own round: 15 builds, for about 60 dollars.
+
+26
+00:02:18,330 --> 00:02:24,511
+Step four, grade. The names are gone. Each version is just a letter, and one is weak on purpose.
+
+27
+00:02:24,610 --> 00:02:29,447
+Two graders score every version. And a bug only counts if a script proves it.
+
+28
+00:02:31,150 --> 00:02:35,816
+Step five, the report. The verdict comes first: ahead, level or behind.
+
+29
+00:02:35,920 --> 00:02:43,402
+In this round, anu scored ahead of both. But the lead over Compound is fragile, and one run per task proves nothing.
+
+30
+00:02:45,100 --> 00:02:51,025
+Next, quality beside cost. anu cost 3.4 times as much as plain Claude Code.
+
+31
+00:02:51,120 --> 00:02:55,317
+You also see hidden tests, proven bugs and minutes for every tool.
+
+32
+00:02:56,820 --> 00:03:00,782
+Then the strong and weak areas of every plugin, each with its number.
+
+33
+00:03:03,280 --> 00:03:08,607
+And what to fix: the evidence, the likely cause, one change, and the test to run again.
+
+34
+00:03:11,910 --> 00:03:15,723
+How do we keep it fair? With techniques that good experiments use.
+
+35
+00:03:15,820 --> 00:03:21,169
+A control group. The same task without any plugin shows what the plugin really adds.
+
+36
+00:03:21,270 --> 00:03:25,680
+Rules fixed first. Nobody can move the goal after seeing the results.
+
+37
+00:03:25,780 --> 00:03:29,699
+Hidden tests. A tool cannot build to a test it never sees.
+
+38
+00:03:29,800 --> 00:03:34,125
+Proof for every bug. A script must show it, so opinions do not count.
+
+39
+00:03:34,220 --> 00:03:39,057
+Blind grading, with a weak version planted, to see if the graders pay attention.
+
+40
+00:03:39,160 --> 00:03:42,418
+And repeated runs, because one good run can be luck.
+
+41
+00:03:44,320 --> 00:03:47,215
+We also use three techniques outside this plugin.
+
+42
+00:03:47,310 --> 00:03:51,400
+With and without. The same prompt runs with the plugin on, then off.
+
+43
+00:03:51,500 --> 00:03:56,209
+A real browser test. A script uses the finished app like a person would.
+
+44
+00:03:56,310 --> 00:04:03,344
+And prepared answers. When a tool asks a question, the reply is already written, so no tool gets extra help.
+
+45
+00:04:05,850 --> 00:04:11,391
+Make the change, run it again with your old version as a rival, and see if it really got better.
+

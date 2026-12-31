@@ -9,6 +9,11 @@ a rule you lock before the first run.
 For plugins that end in code. To check whether a change broke your own plugin, use
 `claude plugin eval` instead.
 
+**[Watch the demo](docs/demo.mp4)** (4 minutes, [subtitles](docs/demo.srt)): from install to report. The
+screens are drawn, not recorded. The numbers come from one real round on 29 December 2026, run by the
+author of anu, one of the plugins compared, with the scripts this plugin grew from. Each tool ran once
+per task, so the results prove no lead.
+
 ## Install
 
 ```
