@@ -49,6 +49,10 @@ class Flow(unittest.TestCase):
         self.assertIn("Proven serious bugs: 0 against 2", text)
         self.assertIn("| Hidden tests, implied | 2 of 2 | 0 of 2 |", text)
         self.assertIn("Nothing unusual was found", text)
+        plain = text.split("### plain")[1].split("\n#")[0]
+        self.assertIn("- Weak, serious bugs: 2, best rival 0", plain)
+        self.assertIn("- Weak, hidden tests failed: 2, best rival 0", plain)
+        self.assertNotIn("bugs", text.split("### mine")[1].split("- Weak")[0].replace("- Strong, serious bugs: 0, best rival 2", ""))
         for blind in (self.root / "results/blind").iterdir():
             self.assertFalse((blind / "K/docs").exists())
 
@@ -65,6 +69,15 @@ class Flow(unittest.TestCase):
     def test_no_counted_run_without_a_trial(self):
         self.bench("lock")
         self.assertIn("no good trial", self.bench("run", "--limit", "9", ok=False))
+
+    def test_areas(self):
+        flat = dict.fromkeys(bench.WEIGHTS, 3)
+        levels = {"a": {**flat, "tests": 4, "safe": 1}, "b": flat}
+        facts = {"a": {"cost": 3.0, "minutes": 5.2}, "b": {"cost": 1.0, "minutes": 4.9}}
+        strong, weak = bench.areas("a", levels, facts)
+        self.assertEqual(strong, ["tests: level 4.0 of 4, the next best has 3.0"])
+        self.assertEqual(weak[0], "safe: level 1.0 of 4, costs 11.2 points; best rival 3.0")
+        self.assertEqual(weak[3:], ["cost: $3.00, best rival $1.00"])  # 5 minutes against 5 is no difference
 
     def test_check_finds_bad_setups(self):
         tools = json.loads((self.root / "bench.json").read_text())["tools"]
